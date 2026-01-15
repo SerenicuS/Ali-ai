@@ -5,6 +5,7 @@ import { collection, addDoc } from 'firebase/firestore';
 const AddPlaceForm = () => {
     const [formData, setFormData] = useState({
         placeName: '',
+        imageUrl: '', // New state for Image URL
         category: '',
         description: '',
         latitude: '',
@@ -27,9 +28,10 @@ const AddPlaceForm = () => {
         e.preventDefault();
         console.log("handleSubmit called!");
 
-        // Basic validation
+        // Basic validation (added imageUrl to validation)
         if (
             !formData.placeName ||
+            !formData.imageUrl || // Validate Image URL
             !formData.category ||
             !formData.description ||
             !formData.latitude ||
@@ -42,36 +44,37 @@ const AddPlaceForm = () => {
             return;
         }
 
-        console.log("Validation passed. Attempting to save data..."); // New log
-        console.log("Firestore DB object:", db); // New log to check if db is defined
+        console.log("Validation passed. Attempting to save data...");
+        console.log("Firestore DB object:", db);
 
         try {
-            // Convert coordinates and prices to numbers
             const dataToSave = {
                 placeName: formData.placeName,
+                imageUrl: formData.imageUrl, // Include Image URL in data to save
                 category: formData.category,
                 description: formData.description,
-                latitude: parseFloat(formData.latitude), // Convert to number
-                longitude: parseFloat(formData.longitude), // Convert to number
-                minPrice: parseFloat(formData.minPrice), // Convert to number
-                maxPrice: parseFloat(formData.maxPrice), // Convert to number
+                latitude: parseFloat(formData.latitude),
+                longitude: parseFloat(formData.longitude),
+                minPrice: parseFloat(formData.minPrice),
+                maxPrice: parseFloat(formData.maxPrice),
                 safetyLevel: formData.safetyLevel,
                 isVerified: formData.isVerified,
-                createdAt: new Date(), // Add a timestamp
+                createdAt: new Date(),
             };
 
-            console.log("Data to save:", dataToSave); // New log to see the data structure
+            console.log("Data to save:", dataToSave);
+            console.log("Calling addDoc...");
 
-            console.log("Calling addDoc..."); // New log before the Firestore call
             const docRef = await addDoc(collection(db, 'places'), dataToSave);
-            console.log("addDoc call completed."); // New log after the Firestore call
+            console.log("addDoc call completed.");
 
             alert('Success! Place added to Ali.AI Database');
             console.log('Document written with ID: ', docRef.id);
 
-            // Clear form fields
+            // Clear form fields (added imageUrl to clear)
             setFormData({
                 placeName: '',
+                imageUrl: '', // Clear Image URL field
                 category: '',
                 description: '',
                 latitude: '',
@@ -82,7 +85,7 @@ const AddPlaceForm = () => {
                 isVerified: false,
             });
         } catch (e) {
-            console.error('Error adding document: ', e); // This should catch any errors now
+            console.error('Error adding document: ', e);
             alert('Error adding place. Please check the console for details.');
         }
     };
@@ -102,6 +105,21 @@ const AddPlaceForm = () => {
                         className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
                         placeholder="e.g., Boracay Beach"
                         value={formData.placeName}
+                        onChange={handleChange}
+                    />
+                </div>
+
+                {/* Image URL - NEW FIELD */}
+                <div className="mb-4">
+                    <label htmlFor="imageUrl" className="block text-gray-700 text-sm font-bold mb-2">
+                        Image URL
+                    </label>
+                    <input
+                        type="text"
+                        id="imageUrl"
+                        className="shadow appearance-none border rounded w-full py-2 px-3 text-gray-700 leading-tight focus:outline-none focus:shadow-outline"
+                        placeholder="e.g., https://example.com/image.jpg"
+                        value={formData.imageUrl}
                         onChange={handleChange}
                     />
                 </div>
